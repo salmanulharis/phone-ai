@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "qwen3-0.6b-litertlm-int4",
+      "displayName": "Qwen3 0.6B int4 (LiteRT-LM)",
+      "format": "LITERTLM",
+      "files": [
+        {
+          "name": "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
+          "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
+          "sizeBytes": 343490560,
+          "sha256": "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU",
+        "GPU"
+      ],
+      "capabilities": [
+        "TEXT"
+      ],
+      "quality": "SMALL",
+      "contextTokens": 4096,
+      "memoryBytes": 700000000,
+      "minDeviceTier": "LOW"
+    },
+    {
+      "id": "qwen3-0.6b-litertlm",
+      "displayName": "Qwen3 0.6B (LiteRT-LM)",
+      "format": "LITERTLM",
+      "files": [
+        {
+          "name": "Qwen3-0.6B.litertlm",
+          "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B.litertlm",
+          "sizeBytes": 613722264,
+          "sha256": "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108"
+        }
+      ],
+      "socVariants": [
+        {
+          "socModel": "MT6993",
+          "file": {
+            "name": "Qwen3-0.6B.mediatek.mt6993.litertlm",
+            "url": "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B.mediatek.mt6993.litertlm",
+            "sizeBytes": 1202913280,
+            "sha256": "cc87c8a3df6eb680266a385c22fc3e867824495ff676583716ebe77e6ddd6c97"
+          },
+          "backend": "NPU"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU",
+        "GPU"
+      ],
+      "capabilities": [
+        "TEXT"
+      ],
+      "quality": "SMALL",
+      "contextTokens": 4096,
+      "memoryBytes": 950000000,
+      "minDeviceTier": "LOW"
+    },
+    {
+      "id": "gemma3-1b-it-litertlm",
+      "displayName": "Gemma 3 1B IT int4 (LiteRT-LM)",
+      "format": "LITERTLM",
+      "files": [
+        {
+          "name": "Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm",
+          "url": "https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm",
+          "sizeBytes": 584417280,
+          "sha256": null
+        }
+      ],
+      "gated": true,
+      "hfRepo": "litert-community/Gemma3-1B-IT",
+      "license": "Gemma Terms of Use",
+      "requiredBackends": [
+        "CPU",
+        "GPU"
+      ],
+      "capabilities": [
+        "TEXT"
+      ],
+      "quality": "SMALL",
+      "contextTokens": 4096,
+      "memoryBytes": 1000000000,
+      "minDeviceTier": "LOW"
+    },
+    {
+      "id": "qwen2.5-1.5b-instruct-litertlm",
+      "displayName": "Qwen2.5 1.5B Instruct q8 (LiteRT-LM)",
+      "format": "LITERTLM",
+      "files": [
+        {
+          "name": "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
+          "url": "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
+          "sizeBytes": 1597922856,
+          "sha256": "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU",
+        "GPU"
+      ],
+      "capabilities": [
+        "TEXT"
+      ],
+      "quality": "MEDIUM",
+      "contextTokens": 4096,
+      "memoryBytes": 2100000000,
+      "minDeviceTier": "MID"
+    },
+    {
+      "id": "gemma4-e2b-it-litertlm",
+      "displayName": "Gemma 4 E2B IT, vision (LiteRT-LM)",
+      "format": "LITERTLM",
+      "files": [
+        {
+          "name": "gemma-4-E2B-it.litertlm",
+          "url": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm",
+          "sizeBytes": 2588147712,
+          "sha256": "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU",
+        "GPU"
+      ],
+      "capabilities": [
+        "TEXT",
+        "VISION"
+      ],
+      "quality": "MEDIUM",
+      "contextTokens": 4096,
+      "memoryBytes": 3200000000,
+      "minDeviceTier": "HIGH"
+    },
+    {
+      "id": "qwen3-0.6b-gguf-q8",
+      "displayName": "Qwen3 0.6B Q8_0 (llama.cpp)",
+      "format": "GGUF",
+      "files": [
+        {
+          "name": "Qwen3-0.6B-Q8_0.gguf",
+          "url": "https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf",
+          "sizeBytes": 804753632,
+          "sha256": "361cc68159042c36ebff7715dc5a2e4612153e88f3e9c9c234820849d6dc9e1d"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU"
+      ],
+      "capabilities": [
+        "TEXT"
+      ],
+      "quality": "SMALL",
+      "contextTokens": 4096,
+      "memoryBytes": 1000000000,
+      "minDeviceTier": "LOW"
+    },
+    {
+      "id": "qwen2.5-1.5b-instruct-gguf-q4km",
+      "displayName": "Qwen2.5 1.5B Instruct Q4_K_M (llama.cpp)",
+      "format": "GGUF",
+      "files": [
+        {
+          "name": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+          "sizeBytes": 1117320736,
+          "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU"
+      ],
+      "capabilities": [
+        "TEXT"
+      ],
+      "quality": "MEDIUM",
+      "contextTokens": 4096,
+      "memoryBytes": 1450000000,
+      "minDeviceTier": "MID"
+    },
+    {
+      "id": "smolvlm-500m-gguf-q8",
+      "displayName": "SmolVLM 500M, vision (llama.cpp)",
+      "format": "GGUF",
+      "files": [
+        {
+          "name": "SmolVLM-500M-Instruct-Q8_0.gguf",
+          "url": "https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF/resolve/main/SmolVLM-500M-Instruct-Q8_0.gguf",
+          "sizeBytes": 436806912,
+          "sha256": "9d4612de6a42214499e301494a3ecc2be0abdd9de44e663bda63f1152fad1bf4"
+        },
+        {
+          "name": "mmproj-SmolVLM-500M-Instruct-Q8_0.gguf",
+          "url": "https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF/resolve/main/mmproj-SmolVLM-500M-Instruct-Q8_0.gguf",
+          "sizeBytes": 108783360,
+          "sha256": "d1eb8b6b23979205fdf63703ed10f788131a3f812c7b1f72e0119d5d81295150",
+          "role": "mmproj"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU"
+      ],
+      "capabilities": [
+        "TEXT",
+        "VISION"
+      ],
+      "quality": "SMALL",
+      "contextTokens": 4096,
+      "memoryBytes": 800000000,
+      "minDeviceTier": "LOW"
+    },
+    {
+      "id": "nomic-embed-text-v1.5-gguf-q8",
+      "displayName": "nomic-embed-text v1.5 Q8_0 (embeddings)",
+      "format": "GGUF",
+      "files": [
+        {
+          "name": "nomic-embed-text-v1.5.Q8_0.gguf",
+          "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5.Q8_0.gguf",
+          "sizeBytes": 146146432,
+          "sha256": "3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7"
+        }
+      ],
+      "license": "Apache-2.0",
+      "requiredBackends": [
+        "CPU"
+      ],
+      "capabilities": [
+        "EMBEDDING"
+      ],
+      "quality": "SMALL",
+      "contextTokens": 2048,
+      "memoryBytes": 250000000,
+      "minDeviceTier": "LOW",
+      "embedding": {
+        "queryPrefix": "search_query: ",
+        "documentPrefix": "search_document: "
+      }
+    },
+    {
+      "id": "embeddinggemma-300m-gguf-q8",
+      "displayName": "EmbeddingGemma 300M Q8_0 (embeddings)",
+      "format": "GGUF",
+      "files": [
+        {
+          "name": "embeddinggemma-300M-Q8_0.gguf",
+          "url": "https://huggingface.co/ggml-org/embeddinggemma-300M-GGUF/resolve/main/embeddinggemma-300M-Q8_0.gguf",
+          "sizeBytes": 333590944,
+          "sha256": "b5ce9d77a3fc4b3b39ccb5643c36777911cc4eb46a66962eadfa3f5f60490d63"
+        }
+      ],
+      "license": "Gemma Terms of Use",
+      "requiredBackends": [
+        "CPU"
+      ],
+      "capabilities": [
+        "EMBEDDING"
+      ],
+      "quality": "MEDIUM",
+      "contextTokens": 2048,
+      "memoryBytes": 450000000,
+      "minDeviceTier": "LOW",
+      "embedding": {
+        "queryPrefix": "task: search result | query: ",
+        "documentPrefix": "title: none | text: "
+      }
+    },
+    {
+      "id": "sdxs-512-dreamshaper-q8",
+      "displayName": "SDXS-512 DreamShaper, 1-step images (stable-diffusion.cpp)",
+      "format": "SD_GGUF",
+      "files": [
+        {
+          "name": "sdxs-512-tinySDdistilled_Q8_0.gguf",
+          "url": "https://huggingface.co/concedo/sdxs-512-tinySDdistilled-GGUF/resolve/main/sdxs-512-tinySDdistilled_Q8_0.gguf",
+          "sizeBytes": 682847200,
+          "sha256": "409ab23582ee074c6b9d5395784fc0741b0599fb9d138686c69087c71678eb6a"
+        }
+      ],
+      "license": "openrail++",
+      "requiredBackends": [
+        "CPU"
+      ],
+      "capabilities": [
+        "IMAGE_GEN"
+      ],
+      "quality": "SMALL",
+      "contextTokens": 77,
+      "memoryBytes": 1300000000,
+      "minDeviceTier": "LOW",
+      "imagePreset": {
+        "steps": 1,
+        "editSteps": 2,
+        "cfg": 1.0,
+        "sampler": "euler_a",
+        "size": 512,
+        "referenceSeconds": 41
+      }
+    },
+    {
+      "id": "realesrgan-x4plus",
+      "displayName": "Real-ESRGAN x4plus upscaler (slow on CPU: ~28 min per 512 px image on a Galaxy M31)",
+      "format": "ESRGAN",
+      "files": [
+        {
+          "name": "RealESRGAN_x4plus.pth",
+          "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth",
+          "sizeBytes": 67040989,
+          "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1"
+        }
+      ],
+      "license": "BSD-3-Clause",
+      "requiredBackends": [
+        "CPU"
+      ],
+      "capabilities": [
+        "UPSCALE"
+      ],
+      "quality": "MEDIUM",
+      "contextTokens": 1,
+      "memoryBytes": 400000000,
+      "minDeviceTier": "HIGH"
+    }
+  ]
+}
