@@ -115,6 +115,7 @@ class ImageViewModel @Inject constructor(
     fun autoCheck(plan: com.techbysh.phonebuddy.feature.image.plan.IntentPlan) = studio.autoCheck(plan)
     fun generatePlanned(id: String, check: Boolean) = studio.generate(id, check)
     fun refine(id: String) = studio.refine(id)
+    fun variation(id: String) { studio.variation(id) }
     fun cancelSession(id: String) = studio.cancel(id)
     fun dismiss(id: String) = studio.dismiss(id)
     val canEdit get() = service.abilities().edit
@@ -187,6 +188,7 @@ fun ImageScreen(vm: ImageViewModel = hiltViewModel()) {
     val sessions by vm.sessions.collectAsStateWithLifecycle()
     val reports by vm.reports.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(models) { vm.loadReports() }
+    val onDeviceOnly = models.isNotEmpty() && models.all { it.model.tier == Tier.ON_DEVICE }
 
     var mode by remember { mutableStateOf(ImageMode.TXT2IMG) }
     var prompt by remember { mutableStateOf("") }
@@ -216,7 +218,7 @@ fun ImageScreen(vm: ImageViewModel = hiltViewModel()) {
                         Text("Server ${r.title}", style = MaterialTheme.typography.labelLarge)
                         r.lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                     }
-                    if (local.isNotEmpty() && models.none { it.model.tier != Tier.ON_DEVICE }) {
+                    if (onDeviceOnly) {
                         Text("On-device models use fixed fast settings (steps are chosen automatically).", style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -235,9 +237,11 @@ fun ImageScreen(vm: ImageViewModel = hiltViewModel()) {
             items(sessions.values.reversed(), key = { "studio-" + it.id }) { s ->
                 StudioCard(
                     s, jobs, vm::result, vm::autoCheck,
+                    negativeIgnored = onDeviceOnly,
                     onPlanChange = { vm.updatePlan(s.id, it) },
                     onGenerate = { vm.generatePlanned(s.id, it) },
                     onRefine = { vm.refine(s.id) },
+                    onVariation = { vm.variation(s.id) },
                     onCancel = { vm.cancelSession(s.id) },
                     onDismiss = { vm.dismiss(s.id) },
                 )

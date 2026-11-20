@@ -68,13 +68,17 @@ private suspend fun ChatOrchestrator.collect(
 
 /**
  * Turns a free-form request into an [IntentPlan] with the routed text model (thinking off,
- * temperature 0, JSON-constrained where the engine supports it), falling back to [RulePlanner].
+ * temperature 0 unless a variation is asked for, JSON-constrained where the engine supports it),
+ * falling back to [RulePlanner].
  */
 @Singleton
 class ImagePlanner @Inject constructor(private val orchestrator: ChatOrchestrator) {
 
-    /** [modelId] pins the planner model (as a user pick); null lets the router choose. */
-    suspend fun plan(request: String, hasImage: Boolean, hasMask: Boolean, modelId: String? = null): PlanResult {
+    /**
+     * [modelId] pins the planner model (as a user pick); null lets the router choose. [variation] 0 is
+     * the deterministic plan; n > 0 samples with seed n for a different take (the grammar still holds the shape).
+     */
+    suspend fun plan(request: String, hasImage: Boolean, hasMask: Boolean, modelId: String? = null, variation: Int = 0): PlanResult {
         val t0 = System.currentTimeMillis()
         fun rules(note: String) = PlanResult(RulePlanner.plan(request, hasImage, hasMask), RULES, null, System.currentTimeMillis() - t0, false, note)
         val messages = listOf(
@@ -85,7 +89,7 @@ class ImagePlanner @Inject constructor(private val orchestrator: ChatOrchestrato
             withTimeoutOrNull(TIMEOUT_MS) {
                 orchestrator.structured(
                     messages, RouteRequest(TaskKind.SUMMARIZE_REWRITE, estimateTokens(messages), userOverrideModelId = modelId),
-                    SamplingParams(temperature = 0f, topK = 1, maxTokens = 400, seed = 0, thinking = false), IntentPlan.FORMAT,
+                    sampling(variation), IntentPlan.FORMAT,
                 )
             }
         } catch (e: CancellationException) {
@@ -110,21 +114,30 @@ class ImagePlanner @Inject constructor(private val orchestrator: ChatOrchestrato
         private const val TAG = "ImagePlanner"
         const val RULES = "Built-in rules"
         private const val TIMEOUT_MS = 120_000L
+        private const val VARIATION_TEMPERATURE = 0.8f
 
-        /** Kept short for 0.6B models; the grammar/schema enforces the shape, this explains the meaning. */
+        internal fun sampling(variation: Int) =
+            if (variation <= 0) SamplingParams(temperature = 0f, topK = 1, maxTokens = 400, seed = 0, thinking = false)
+            else SamplingParams(temperature = VARIATION_TEMPERATURE, topK = 40, maxTokens = 400, seed = variation.toLong(), thinking = false)
+
+        /**
+         * Kept short for 0.6B models; the grammar/schema enforces the shape, this explains the meaning.
+         * Fast image models only see the first ~77 tokens and ignore "negative" at CFG 1, so the
+         * positive prompt is kept short and states wanted things positively.
+         */
         internal val SYSTEM_PROMPT = """
             You plan image generation. Reply with one JSON object only.
             mode: "txt2img" when no input image; with an input image: "edit" for instructions like "make the sky purple", "inpaint" to repaint one region, "img2img" to restyle the whole image, "outpaint" to extend it, "upscale" to enlarge it.
             subject: the main subject in a few words.
             style: photo, illustration, anime, 3d, painting or none.
             aspect: square, portrait, landscape or wide. quality: draft, normal or high.
-            positive_prompt: a vivid one-sentence description of the final image in English.
-            negative: things to avoid, or "".
+            positive_prompt: under 40 words of English: the subject with one specific, fresh detail, then the setting, the composition or camera angle, the lighting, and the colour palette. Say what you want, not what to avoid ("clear sky", not "no clouds"). Keep everything the request asks for.
+            negative: things to avoid that are not already excluded by the prompt, or "".
             edit_instruction: the instruction for edit mode, else null.
             mask_target: the region to repaint for inpaint, like "the sky", else null.
             constraints: up to 5 short facts a viewer could check in the result, like "a cabin", "night sky".
             Example: Request: a cozy cabin in snowy woods at night, watercolor
-            {"mode":"txt2img","subject":"cozy cabin","style":"painting","aspect":"landscape","quality":"normal","positive_prompt":"a cozy wooden cabin in snowy woods at night, warm light in the windows, watercolor","negative":"","edit_instruction":null,"mask_target":null,"constraints":["a cabin","snow","night"]}
+            {"mode":"txt2img","subject":"cozy cabin","style":"painting","aspect":"landscape","quality":"normal","positive_prompt":"a small log cabin with a red door in deep snowy pines, low wide view, warm lamplight in the windows under a starry night, indigo and amber palette","negative":"","edit_instruction":null,"mask_target":null,"constraints":["a cabin","snow","night"]}
         """.trimIndent()
     }
 }

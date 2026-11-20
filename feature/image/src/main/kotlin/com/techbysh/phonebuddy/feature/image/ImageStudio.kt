@@ -50,6 +50,8 @@ data class StudioSession(
     /** Vision model used for checks. */
     val checkedWith: String? = null,
     val message: String? = null,
+    /** 0 = the deterministic plan; n > 0 re-plans with sampling seed n for a different take on the request. */
+    val variation: Int = 0,
 ) {
     val best: StudioRound? get() = rounds.firstOrNull { it.jobId == bestJobId }
     val busy: Boolean get() = state in setOf(StudioState.PLANNING, StudioState.GENERATING, StudioState.CHECKING)
@@ -79,10 +81,17 @@ class ImageStudio @Inject constructor(
     fun session(id: String) = _sessions.value[id]
 
     /** Starts planning in the app scope; the session appears immediately in [sessions]. */
-    fun startPlan(request: String, init: ByteArray?, mask: ByteArray?): String {
-        val id = open(request, init, mask)
+    fun startPlan(request: String, init: ByteArray?, mask: ByteArray?, variation: Int = 0): String {
+        val id = open(request, init, mask, variation)
         launchFor(id) { runPlan(id) }
         return id
+    }
+
+    /** A new session for the same request and inputs, planned with the next variation seed. Null while [id] is busy. */
+    fun variation(id: String): String? {
+        val s = session(id)?.takeIf { !it.busy } ?: return null
+        val (init, mask) = inputs[id] ?: (null to null)
+        return startPlan(s.request, init, mask, s.variation + 1)
     }
 
     /** Plans and waits for the result (used by chat, which then generates without a review step). */
@@ -92,18 +101,18 @@ class ImageStudio @Inject constructor(
         return id
     }
 
-    private fun open(request: String, init: ByteArray?, mask: ByteArray?): String {
+    private fun open(request: String, init: ByteArray?, mask: ByteArray?, variation: Int = 0): String {
         require(request.isNotBlank()) { "Describe the image first" }
         PromptFilter.check(request, policy.policy.value.nsfwFilter)?.let { throw IllegalArgumentException(it) }
         val id = UUID.randomUUID().toString()
         inputs[id] = init to mask
-        _sessions.update { m -> (m + (id to StudioSession(id, request.trim(), init != null, mask != null))).trimOldest() }
+        _sessions.update { m -> (m + (id to StudioSession(id, request.trim(), init != null, mask != null, variation = variation))).trimOldest() }
         return id
     }
 
     private suspend fun runPlan(id: String) {
         val s = session(id) ?: return
-        val result = planner.plan(s.request, s.hasImage, s.hasMask)
+        val result = planner.plan(s.request, s.hasImage, s.hasMask, variation = s.variation)
         val plan = result.plan.normalized(s.hasImage, s.hasMask, jobs.abilities())
         set(id) { it.copy(state = StudioState.REVIEW, plan = plan, planInfo = result, message = result.note) }
     }

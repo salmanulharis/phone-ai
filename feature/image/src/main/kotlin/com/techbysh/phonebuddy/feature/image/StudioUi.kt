@@ -48,9 +48,12 @@ internal fun StudioCard(
     jobs: List<ImageJobEntity>,
     loadResult: suspend (String) -> ByteArray?,
     autoCheck: (IntentPlan) -> Boolean,
+    /** Only fast on-device models (CFG 1) can run images, so the "Avoid" field has no effect. */
+    negativeIgnored: Boolean,
     onPlanChange: (IntentPlan) -> Unit,
     onGenerate: (Boolean) -> Unit,
     onRefine: () -> Unit,
+    onVariation: () -> Unit,
     onCancel: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -66,13 +69,14 @@ internal fun StudioCard(
                     Text("Planning…", style = MaterialTheme.typography.bodySmall)
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-                StudioState.REVIEW -> s.plan?.let { PlanEditor(it, autoCheck(it), onPlanChange, onGenerate) }
+                StudioState.REVIEW -> s.plan?.let { PlanEditor(it, autoCheck(it), negativeIgnored, onPlanChange, onGenerate) }
                 else -> Rounds(s, jobs, loadResult)
             }
             s.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary) }
             Row {
                 if (s.busy) TextButton(onCancel) { Text("Cancel") }
                 if (s.state == StudioState.DONE && s.plan?.constraints?.isNotEmpty() == true) TextButton(onRefine) { Text("Check & refine") }
+                if (!s.busy && s.plan != null) TextButton(onVariation) { Text("Variation") }
                 if (!s.busy) TextButton(onDismiss) { Text(if (s.state == StudioState.REVIEW) "Discard" else "Close") }
             }
         }
@@ -80,12 +84,17 @@ internal fun StudioCard(
 }
 
 @Composable
-private fun PlanEditor(plan: IntentPlan, defaultCheck: Boolean, onChange: (IntentPlan) -> Unit, onGenerate: (Boolean) -> Unit) {
+private fun PlanEditor(plan: IntentPlan, defaultCheck: Boolean, negativeIgnored: Boolean, onChange: (IntentPlan) -> Unit, onGenerate: (Boolean) -> Unit) {
     var check by remember { mutableStateOf(defaultCheck) }
     var constraints by remember { mutableStateOf(plan.constraints.joinToString(", ")) }
     Text("Mode: ${IntentPlan.modeWire(plan.mode)}" + (plan.maskTarget?.let { " · repaint $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
     OutlinedTextField(plan.positivePrompt, { onChange(plan.copy(positivePrompt = it)) }, Modifier.fillMaxWidth(), label = { Text("Prompt") }, minLines = 2)
-    OutlinedTextField(plan.negative, { onChange(plan.copy(negative = it)) }, Modifier.fillMaxWidth(), label = { Text("Avoid") })
+    OutlinedTextField(
+        plan.negative, { onChange(plan.copy(negative = it)) }, Modifier.fillMaxWidth(), label = { Text("Avoid") },
+        supportingText = if (negativeIgnored) {
+            { Text("Fast on-device models ignore this. Describe what you want in the prompt instead.") }
+        } else null,
+    )
     ChipRow("Style", PlanStyle.entries, plan.style, { it.wire }) { onChange(plan.copy(style = it)) }
     ChipRow("Shape", PlanAspect.entries, plan.aspect, { it.wire }) { onChange(plan.copy(aspect = it)) }
     ChipRow("Quality", PlanQuality.entries, plan.quality, { it.wire }) { onChange(plan.copy(quality = it)) }

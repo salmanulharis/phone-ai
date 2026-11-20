@@ -33,7 +33,9 @@ object PlanSpec {
         val base = if (plan.mode == ImageMode.EDIT) plan.editInstruction ?: plan.positivePrompt else plan.positivePrompt
         val emph = emphasis.joinToString(", ") { if (weightSyntax) "(${it.replace("(", "").replace(")", "")}:1.3)" else it }
         val style = if (plan.mode == ImageMode.EDIT) null else styleWords[plan.style]
-        return listOfNotNull(emph.ifEmpty { null }, base.ifBlank { plan.subject }, style).joinToString(", ")
+        // Emphasis and style before the sentence: CLIP encoders keep only the first 77 tokens, so a long
+        // description must not push the style words out.
+        return listOfNotNull(emph.ifEmpty { null }, style, base.ifBlank { plan.subject }).joinToString(", ")
     }
 
     fun toJobSpec(plan: IntentPlan, seed: Long = -1, emphasis: List<String> = emptyList(), weightSyntax: Boolean = true): JobSpec {

@@ -151,6 +151,23 @@ class PlanSpecTest {
         val p = IntentPlan(mode = ImageMode.EDIT, positivePrompt = "a purple sky", editInstruction = "make the sky purple", style = PlanStyle.PHOTO)
         assertEquals("make the sky purple", PlanSpec.prompt(p))
     }
+
+    @Test fun styleComesBeforeTheSentenceSoTruncationKeepsIt() {
+        val p = IntentPlan(positivePrompt = "a fox in snow", style = PlanStyle.PAINTING)
+        assertEquals("painting, visible brush strokes, a fox in snow", PlanSpec.prompt(p))
+        assertEquals("two foxes, painting, visible brush strokes, a fox in snow", PlanSpec.prompt(p, listOf("two foxes"), weightSyntax = false))
+    }
+
+    @Test fun firstPlanIsDeterministicAndVariationsSample() {
+        val first = ImagePlanner.sampling(0)
+        assertEquals(0f, first.temperature)
+        assertEquals(1, first.topK)
+        val v1 = ImagePlanner.sampling(1)
+        val v2 = ImagePlanner.sampling(2)
+        assertTrue(v1.temperature > 0f && v1.topK > 1)
+        assertTrue(v1.seed != v2.seed && v1.seed != first.seed)
+        assertFalse(v1.thinking)
+    }
 }
 
 class RefinePolicyTest {

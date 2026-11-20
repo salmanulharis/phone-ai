@@ -169,6 +169,22 @@ class PlanAndRefineTest {
         app.settings().updatePolicy { it.copy(autoCheckImages = false) }
     }
 
+    /** Quick: "Variation" opens a new session for the same request, planned with sampling, still strict JSON. */
+    @Test fun f_variationReplansSameRequest() = runBlocking {
+        ensureModel(localPlanner)
+        val first = app.studio().planNow("a lighthouse on a cliff", null, null)
+        val next = app.studio().variation(first)!!
+        val v = withTimeout(5 * 60_000) { app.studio().awaitIdle(next) }!!
+        assertEquals(v.message, StudioState.REVIEW, v.state)
+        assertEquals(1, v.variation)
+        assertEquals("a lighthouse on a cliff", v.request)
+        assertTrue("variation fell back to rules: ${v.planInfo?.note}", v.planInfo?.source != ImagePlanner.RULES)
+        assertTrue(v.planInfo!!.strictJson)
+        Bench.record(ctx, "planner_variation", mapOf("first" to app.studio().session(first)?.plan?.positivePrompt, "variation" to v.plan?.positivePrompt))
+        app.studio().dismiss(first)
+        app.studio().dismiss(next)
+    }
+
     /** Quick smoke: 3 requests through the local grammar-constrained planner give valid plans. */
     @Test fun e_quickPlannerSmoke() = runBlocking {
         ensureModel(localPlanner)
