@@ -170,6 +170,11 @@ private fun PolicySection(vm: SettingsViewModel) {
         Toggle("Image batches wait for charger", "Batches of 2+ images start only while charging.", p.deferImageBatchesUntilCharging) { v ->
             vm.updatePolicy { it.copy(deferImageBatchesUntilCharging = v) }
         }
+        Toggle(
+            "Chat content filter",
+            "Tell chat models to decline sexually explicit content. Cloud providers apply their own rules too. Requests involving minors are always refused.",
+            p.chatAdultFilter,
+        ) { v -> vm.updatePolicy { it.copy(chatAdultFilter = v) } }
         Toggle("Image content filter", "Refuse image prompts with explicit sexual content. Requests involving minors are always refused.", p.nsfwFilter) { v ->
             vm.updatePolicy { it.copy(nsfwFilter = v) }
         }

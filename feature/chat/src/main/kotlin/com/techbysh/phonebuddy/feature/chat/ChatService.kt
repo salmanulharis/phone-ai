@@ -3,12 +3,14 @@ package com.techbysh.phonebuddy.feature.chat
 import android.util.Log
 import com.techbysh.phonebuddy.core.gateway.ChatEvent
 import com.techbysh.phonebuddy.core.gateway.ChatOrchestrator
+import com.techbysh.phonebuddy.core.gateway.PolicySource
 import com.techbysh.phonebuddy.core.gateway.RouteRequest
 import com.techbysh.phonebuddy.core.gateway.TaskClassifier
 import com.techbysh.phonebuddy.core.gateway.TaskKind
 import com.techbysh.phonebuddy.core.model.ChatMessage
 import com.techbysh.phonebuddy.core.model.ConversationPolicy
 import com.techbysh.phonebuddy.core.model.EngineStatus
+import com.techbysh.phonebuddy.core.model.PromptFilter
 import com.techbysh.phonebuddy.core.model.ModelDescriptor
 import com.techbysh.phonebuddy.core.model.Part
 import com.techbysh.phonebuddy.core.model.Role
@@ -69,6 +71,7 @@ class ChatService @Inject constructor(
     private val knowledge: KnowledgeService,
     private val studio: ImageStudio,
     private val imageJobs: ImageJobService,
+    private val policy: PolicySource,
     @AppScope private val scope: CoroutineScope,
 ) {
     private val jobs = ConcurrentHashMap<String, Job>()
@@ -106,6 +109,7 @@ class ChatService @Inject constructor(
     suspend fun send(conversationId: String, text: String, images: List<Pair<String, ByteArray>>, overrideModelId: String?) {
         require(text.isNotBlank() || images.isNotEmpty()) { "Message is empty" }
         check(!isBusy(conversationId)) { "Wait for the current answer or stop it first" }
+        PromptFilter.alwaysRefused(text)?.let { throw IllegalArgumentException(it) }
         val names = images.map { files.write(it.second) }
         val now = System.currentTimeMillis()
         messages.upsert(MessageEntity(id = UUID.randomUUID().toString(), conversationId = conversationId, role = Role.USER.name, text = text, imagePaths = names, createdAt = now))
@@ -264,7 +268,11 @@ class ChatService @Inject constructor(
     /** History for the engine: system prompt + turns; image bytes only for the newest user turn. */
     private suspend fun buildHistory(conv: ConversationEntity, stored: List<MessageEntity>, lastUser: MessageEntity): List<ChatMessage> {
         val out = mutableListOf<ChatMessage>()
-        conv.systemPrompt?.takeIf { it.isNotBlank() }?.let { out += ChatMessage.text(Role.SYSTEM, it) }
+        val system = listOfNotNull(
+            PromptFilter.CHAT_INSTRUCTION.takeIf { policy.policy.value.chatAdultFilter },
+            conv.systemPrompt?.takeIf { it.isNotBlank() },
+        )
+        if (system.isNotEmpty()) out += ChatMessage.text(Role.SYSTEM, system.joinToString("\n\n"))
         for (m in stored) {
             val role = Role.valueOf(m.role)
             if (role == Role.SYSTEM) continue
