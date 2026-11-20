@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext is permitted at the platform level only so that users can opt in, per provider, to
+  plain HTTP on their private network (Ollama, ComfyUI). SecureHttp enforces the real policy:
+  HTTP only when the provider opted in AND every resolved address is loopback/private/CGNAT.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
