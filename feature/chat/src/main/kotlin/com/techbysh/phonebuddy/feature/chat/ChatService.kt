@@ -150,7 +150,7 @@ class ChatService @Inject constructor(
                         error = s.message.takeIf { s.state == StudioState.FAILED },
                     )
                     if (next != msg) { msg = next; messages.upsert(msg) }
-                    !s.busy && s.state != StudioState.REVIEW
+                    !s.busy
                 }
             } catch (e: CancellationException) {
                 sessionId?.let(studio::cancel)

@@ -114,35 +114,48 @@ class ImageStudio @Inject constructor(
     /** Whether checks should run automatically for this plan (setting on and ≥ 2 constraints). */
     fun autoCheck(plan: IntentPlan) = policy.policy.value.autoCheckImages && plan.constraints.size >= 2
 
-    fun generate(id: String, check: Boolean) = launchFor(id) {
-        val s = session(id) ?: return@launchFor
+    fun generate(id: String, check: Boolean) {
+        val s = session(id) ?: return
+        if (s.plan == null || s.busy) return
+        // Busy before returning, so awaitIdle() right after generate() waits for the run instead of seeing REVIEW.
+        set(id) { it.copy(state = StudioState.GENERATING, message = null) }
+        launchFor(id) { runGenerate(id, check) }
+    }
+
+    private suspend fun runGenerate(id: String, check: Boolean) {
+        val s = session(id) ?: return
         val (init, mask) = inputs[id] ?: (null to null)
-        val plan = (s.plan ?: return@launchFor).normalized(s.hasImage, s.hasMask, jobs.abilities())
-        set(id) { it.copy(plan = plan, state = StudioState.GENERATING, message = null) }
-        val first = render(id, specFor(plan, init, mask, seed = -1, emphasis = emptyList(), weightSyntax = true), "First image") ?: return@launchFor
+        val plan = s.plan!!.normalized(s.hasImage, s.hasMask, jobs.abilities())
+        set(id) { it.copy(plan = plan) }
+        val first = render(id, specFor(plan, init, mask, seed = -1, emphasis = emptyList(), weightSyntax = true), "First image") ?: return
         set(id) { it.copy(bestJobId = first.id) }
         if (check && plan.constraints.isNotEmpty()) refineLoop(id, plan, first)
         finish(id)
     }
 
     /** Checks the best image so far and refines it (the "Refine" button). */
-    fun refine(id: String) = launchFor(id) {
-        val s = session(id) ?: return@launchFor
-        val plan = s.plan ?: return@launchFor
-        val best = s.bestJobId?.let { jobs.awaitFinished(it) }?.takeIf { it.state == ImageJobService.STATE_DONE } ?: return@launchFor
+    fun refine(id: String) {
+        val s = session(id) ?: return
+        val plan = s.plan ?: return
+        val bestId = s.bestJobId ?: return
+        if (s.busy) return
         if (plan.constraints.isEmpty()) {
             set(id) { it.copy(message = "Add at least one constraint to the plan to check against.") }
-            return@launchFor
+            return
         }
-        refineLoop(id, plan, best)
-        finish(id)
+        // Busy before returning (as in generate), which also blocks a second tap from starting a parallel loop.
+        set(id) { it.copy(state = StudioState.CHECKING, message = null) }
+        launchFor(id) {
+            jobs.awaitFinished(bestId)?.takeIf { it.state == ImageJobService.STATE_DONE }?.let { refineLoop(id, plan, it) }
+            finish(id)
+        }
     }
 
     fun cancel(id: String) {
         running.remove(id)?.cancel()
         scope.launch {
             session(id)?.rounds?.forEach { jobs.cancelQueued(it.jobId) }
-            set(id) { if (it.busy) it.copy(state = StudioState.CANCELLED) else it }
+            set(id, ::stopped)
         }
     }
 
@@ -160,7 +173,7 @@ class ImageStudio @Inject constructor(
             try {
                 block()
             } catch (e: CancellationException) {
-                withContext(NonCancellable) { set(id) { if (it.busy) it.copy(state = StudioState.CANCELLED) else it } }
+                withContext(NonCancellable) { set(id, ::stopped) }
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Studio session failed: ${e.javaClass.simpleName}")
@@ -172,6 +185,13 @@ class ImageStudio @Inject constructor(
     }
 
     private fun finish(id: String) = set(id) { if (it.busy) it.copy(state = StudioState.DONE) else it }
+
+    /** A stopped run keeps the best finished image (DONE, so it can be refined again); with none yet it is CANCELLED. */
+    private fun stopped(s: StudioSession) = when {
+        !s.busy -> s
+        s.bestJobId != null -> s.copy(state = StudioState.DONE, message = "Stopped; showing the best image so far")
+        else -> s.copy(state = StudioState.CANCELLED)
+    }
 
     /** Submits one job and waits for it. Null (and the session marked failed/cancelled) if it did not finish. */
     private suspend fun render(id: String, spec: JobSpec, label: String): ImageJobEntity? {

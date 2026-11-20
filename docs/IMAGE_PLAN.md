@@ -203,6 +203,26 @@ Bugs found by device testing and fixed:
 
 Tests: 108 JVM tests and 22 device tests pass, including 6 local-image end-to-end tests.
 
+## 8a. Phases C, D and E results (Galaxy M31, deep suite, 2026-11-20)
+
+C, D and E are implemented. D and E meet their exit criteria. C passes its mock-server tests; the run against a real ComfyUI server is still open (see `TESTING.md`).
+
+| Check | Result | Exit criterion |
+|---|---|---|
+| Planner, on device: Qwen3 0.6B Q8_0 + GBNF grammar, 50 prompts | **100 %** strictly valid; p50 28.2 s, p90 32.9 s (first 15.5 s) | ≥ 95 % ✓ |
+| Planner, PC: Ollama `qwen3:4b-instruct` with `response_format`, 50 prompts | **100 %** strictly valid; p50 9.4 s, p90 11.3 s | ≥ 95 % ✓ |
+| Check & refine: SDXS + SmolVLM 500M, 3 prompts, 8 constraints | first image 7/8 passed → best 8/8; 2 extra rounds in total, best never worse than first | improvement measured ✓ |
+| img2img / inpaint / outpaint (deep) | 65 / 66 / 68 s | all finish; inpaint keeps unmasked area ✓ |
+| Soak, 30 min sustained generation | no crash, no OOM | ✓ |
+
+Bugs found by device testing and fixed:
+- **`generate()` / `refine()` returned before the session was busy**, so `awaitIdle()` right after them saw the plan-review state and returned at once. Both now mark the session busy before launching, and ignore a second call while busy (a double-tapped Refine started two loops). Chat's workaround for this was removed.
+- **The planner hid engine errors** as "returned no usable plan". Its note now carries the engine's error.
+- **Stopping a refine marked the session Cancelled** although it had a finished image, which also hid the "Check & refine" button. A stopped run now keeps the best image and returns to Done; it is Cancelled only when no image exists yet.
+- **Settings toggles reacted only to the small switch.** The whole row is now the toggle (bigger touch target, one switch for TalkBack).
+
+Hand-checked on the phone: chat "draw me a boat on a lake" shows the picture inline; Images → Describe → Plan → edit the plan → Generate with check & refine (3/3 checks passed, checked with SmolVLM); the Settings refine toggle. The 0.6B planner sometimes writes odd "avoid" terms (e.g. "no sun" for a sunset); the plan card lets the user fix them before generating.
+
 ## 9. Original open questions (answered in §6)
 
 1. **ComfyUI GPU:** which card and how much VRAM? This decides FLUX.2 klein (13 GB) vs Qwen-Image-Edit (24 GB) as the default edit model.

@@ -17,6 +17,8 @@ adb shell am instrument -w -r -e notAnnotation com.techbysh.phonebuddy.DeepTest 
   com.techbysh.phonebuddy.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
+The pushed test models (see `README.md`, "On-device tests") live in the app's data folder, so uninstalling the app deletes them; push them again after a reinstall or the model tests are skipped.
+
 `connectedDebugAndroidTest` uninstalls the app afterwards and deletes its downloaded models. To keep the models, install with `adb install -r` and run `am instrument` as shown above.
 
 Quick covers:
@@ -76,12 +78,12 @@ Next, in this order:
    - `LocalImageEndToEndTest` d, e, f. Test f now expects the "no upscaler" refusal at submit time.
    - `PlanAndRefineTest.e_quickPlannerSmoke`
    - `PlanAndRefineTest.d_chatImageRequestShowsPictureInline`
-3. [ ] Try it by hand on the phone:
+3. [x] (done 2026-11-20; found and fixed the cancelled-refine and settings-toggle issues, see `IMAGE_PLAN.md` §8a) Try it by hand on the phone:
    - Images → "Describe it" → Plan. Edit the plan card, then Generate.
    - Turn on "Check & refine" (needs SmolVLM installed) and use the Refine button.
    - In chat, send `draw me a boat on a lake`. The picture should appear inline.
    - Settings: the new "Check & refine AI-planned images" toggle.
-4. [ ] Run the **deep** suite (`-e annotation …DeepTest`, needs Ollama via `adb reverse`). Record in `docs/IMAGE_PLAN.md`:
+4. [x] (done 2026-11-20, results in `IMAGE_PLAN.md` §8a; the refine test found a race in `ImageStudio`, now fixed) Run the **deep** suite (`-e annotation …DeepTest`, needs Ollama via `adb reverse`). Record in `docs/IMAGE_PLAN.md`:
    - planner validity % (target ≥ 95 %) and p50/p90 latency, for the local model and the PC model
    - checks passed before vs after refine
 5. [ ] When the ComfyUI server is ready, check it against the real server. Expect:
@@ -89,4 +91,4 @@ Next, in this order:
    - FLUX.2 klein txt2img and "edit" work
    - text-mask inpaint works with SAM 3 (`sam3.1_multiplex_fp16.safetensors` in `models/checkpoints`)
    - cancel works while a job is running
-6. [ ] Update `docs/IMAGE_PLAN.md`: mark C, D and E done and add the measured results (the §8 style table).
+6. [x] (done 2026-11-20, §8a) Update `docs/IMAGE_PLAN.md`: mark C, D and E done and add the measured results (the §8 style table).

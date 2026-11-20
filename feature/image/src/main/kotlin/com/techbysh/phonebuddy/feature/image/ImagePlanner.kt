@@ -95,7 +95,8 @@ class ImagePlanner @Inject constructor(private val orchestrator: ChatOrchestrato
             return rules("Planner error: ${e.message}")
         } ?: return rules("Planner timed out")
         if (reply.modelName == null) return rules(reply.error ?: "No text model available")
-        val parsed = PlanParser.parse(reply.text) ?: return rules("${reply.modelName} returned no usable plan")
+        val parsed = PlanParser.parse(reply.text)
+            ?: return rules(reply.error?.let { "${reply.modelName} failed: $it" } ?: "${reply.modelName} returned no usable plan")
         return PlanResult(parsed.plan, reply.modelName, reply.tier, System.currentTimeMillis() - t0, parsed.strict)
     }
 
