@@ -16,10 +16,6 @@ data class UserPolicy(
     val wifiOnlyDownloads: Boolean = true,
     val telemetryOptIn: Boolean = false,
     val deferImageBatchesUntilCharging: Boolean = true,
-    /** Refuse image prompts with explicit sexual content (keyword filter; see PromptFilter). */
-    val nsfwFilter: Boolean = true,
-    /** Tell chat models to decline sexually explicit content (see PromptFilter.CHAT_INSTRUCTION). */
-    val chatAdultFilter: Boolean = true,
     /** Check AI-planned images against the plan with a vision model and refine them (slow on phones). */
     val autoCheckImages: Boolean = false,
 )

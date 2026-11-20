@@ -1,6 +1,5 @@
 package com.techbysh.phonebuddy.feature.image
 
-import com.techbysh.phonebuddy.core.model.PromptFilter
 import android.content.Context
 import android.util.Log
 import androidx.work.Constraints
@@ -58,7 +57,6 @@ class ImageJobService @Inject constructor(
     private val registry: ProviderRegistry,
     private val orchestrator: ChatOrchestrator,
     private val scheduler: PriorityScheduler,
-    private val policy: com.techbysh.phonebuddy.core.gateway.PolicySource,
     @com.techbysh.phonebuddy.core.storage.AppScope private val appScope: kotlinx.coroutines.CoroutineScope,
 ) {
     private val router = Router()
@@ -81,8 +79,6 @@ class ImageJobService @Inject constructor(
     /** Queues [count] jobs (seed + i). Returns the job ids. */
     suspend fun submit(spec: JobSpec, count: Int, highQuality: Boolean, deferUntilCharging: Boolean): List<String> {
         spec.validate()?.let { throw IllegalArgumentException(it) }
-        PromptFilter.check(spec.prompt, policy.policy.value.nsfwFilter)
-            ?.let { throw IllegalArgumentException(it) }
         // Right after process start the registry may not have listed models yet: refresh once.
         if (registry.candidates.value.none { Capability.IMAGE_GEN in it.model.capabilities }) registry.refresh()
         val model = pickModel(spec, highQuality)

@@ -132,13 +132,6 @@ class LocalImageEndToEndTest {
         Bench.record(ctx, "local_image_cancel", mapOf("msToShownCancelled" to shownMs, "msUntilEngineFree" to System.currentTimeMillis() - t0))
     }
 
-    @Test fun e_contentFilterRefusesExplicitPrompt() = runBlocking {
-        app.settings().updatePolicy { it.copy(nsfwFilter = true) }
-        val e = runCatching { app.images().submit(JobSpec(ImageMode.TXT2IMG, "a naked person"), 1, false, false) }.exceptionOrNull()
-        assertNotNull(e)
-        assertTrue(e!!.message!!.contains("content filter"))
-    }
-
     @Test fun f_upscaleWithoutUpscalerFailsClearly() = runBlocking {
         val hasUpscaler = app.models().installed.value.any { it.id == "realesrgan-x4plus" }
         org.junit.Assume.assumeTrue(!hasUpscaler)

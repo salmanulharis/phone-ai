@@ -1,6 +1,5 @@
 package com.techbysh.phonebuddy.feature.image
 
-import com.techbysh.phonebuddy.core.model.PromptFilter
 import android.util.Log
 import com.techbysh.phonebuddy.core.gateway.PolicySource
 import com.techbysh.phonebuddy.core.model.ImageMode
@@ -104,7 +103,6 @@ class ImageStudio @Inject constructor(
 
     private fun open(request: String, init: ByteArray?, mask: ByteArray?, variation: Int = 0): String {
         require(request.isNotBlank()) { "Describe the image first" }
-        PromptFilter.check(request, policy.policy.value.nsfwFilter)?.let { throw IllegalArgumentException(it) }
         val id = UUID.randomUUID().toString()
         inputs[id] = init to mask
         _sessions.update { m -> (m + (id to StudioSession(id, request.trim(), init != null, mask != null, variation = variation))).trimOldest() }

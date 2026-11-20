@@ -30,7 +30,7 @@ Quick covers:
 - Router end-to-end and offline blocking.
 - Catalog download.
 - RAG with citations.
-- On-device txt2img, cancel, content filter, upscale refusal.
+- On-device txt2img, cancel, and upscale refusal.
 - A 3-prompt planner smoke test with grammar JSON.
 - "/image" in chat.
 

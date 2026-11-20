@@ -171,14 +171,6 @@ private fun PolicySection(vm: SettingsViewModel) {
             vm.updatePolicy { it.copy(deferImageBatchesUntilCharging = v) }
         }
         Toggle(
-            "Chat content filter",
-            "Tell chat models to decline sexually explicit content. Cloud providers apply their own rules too. Requests involving minors are always refused.",
-            p.chatAdultFilter,
-        ) { v -> vm.updatePolicy { it.copy(chatAdultFilter = v) } }
-        Toggle("Image content filter", "Refuse image prompts with explicit sexual content. Requests involving minors are always refused.", p.nsfwFilter) { v ->
-            vm.updatePolicy { it.copy(nsfwFilter = v) }
-        }
-        Toggle(
             "Check & refine AI-planned images",
             "A vision model checks each planned image against its plan (2+ checks) and retries up to 2 times on the phone, 3 on a PC. Slow on phones.",
             p.autoCheckImages,
