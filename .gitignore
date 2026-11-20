@@ -1,0 +1,17 @@
+.gradle/
+build/
+.cxx/
+.kotlin/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+captures/
+*.apk
+*.aab
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/settings.local.json
