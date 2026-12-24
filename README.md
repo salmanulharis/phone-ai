@@ -12,7 +12,19 @@ An Android AI app that runs LLM chat, vision, voice, RAG and image generation ac
 
 A policy router picks the tier per request (privacy lock, offline, cost cap, thermal/battery/RAM, task type, context size, model quality), and every answer shows where it ran, on which backend, and how fast.
 
-The measured results are in [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md). Every deviation from the original brief, with its reason, is in [docs/DECISIONS.md](docs/DECISIONS.md).
+## Status
+
+**Working prototype.** Built in November 2026 and tested on one device only, a Samsung Galaxy M31 (Exynos 9611, Mali-G72, Android 16). It is not published on Google Play and has no release builds.
+
+- Verified on the M31: on-device chat with LiteRT-LM and llama.cpp, vision, embeddings and RAG, routing to Ollama on a PC, on-device text-to-image with stable-diffusion.cpp on the CPU, and the AI image planner (quick device suite, 22/22). The full verify-and-refine run on the device was not completed.
+- Implemented but not measured: the Snapdragon and MediaTek/Tensor paths (OpenCL on Adreno, NPU builds), the experimental llama.cpp OpenCL flag, and remote speech-to-text and text-to-speech.
+- Verified only against a mock server: the ComfyUI adapter.
+- Not implemented: NPU (QNN) image generation, which needs proprietary per-SoC runtimes ([docs/IMAGE_LOCAL.md](docs/IMAGE_LOCAL.md)), and a content policy for image prompts.
+- The database is at schema version 1 with no migrations.
+
+Built with AI-assisted coding (Claude); commits carry co-author trailers.
+
+The measured results are in [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md) (a snapshot from 2026-11-20, before CPU image generation was added). Every deviation from the original brief, with its reason, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Modules
 

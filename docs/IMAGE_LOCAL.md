@@ -1,5 +1,7 @@
 # On-device image generation: status
 
+> **Scope note (added later):** this page covers the NPU path (Qualcomm QNN), which is still not shipped. CPU image generation with stable-diffusion.cpp was added afterwards in `:engine:image-local` (`LocalSdProvider`) and passed on the Galaxy M31; see [TESTING.md](TESTING.md) and [IMAGE_PLAN.md](IMAGE_PLAN.md).
+
 **Not shipped in this build.** `:engine:image-local` contains only `LocalImageSupport`, which tells the UI why local generation is unavailable on the current device. No local diffusion runs, and no image job is routed to the device.
 
 ## Why
