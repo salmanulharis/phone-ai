@@ -88,3 +88,7 @@ The URLs and SHA-256 hashes for these files are in `core/modelmanager/src/main/a
    - **Check & refine** (Settings toggle, or the button on a result): a vision model answers yes/no per check; failed checks trigger a new seed with emphasis, or a SAM 3 region repaint on ComfyUI. Up to 2 extra rounds on the phone, 3 on a PC; the best image is kept and every candidate is shown.
    - **In chat**: "draw me …" or `/image …` plans and generates, and the picture appears in the conversation.
    - With a ComfyUI server, the Images screen shows its GPU, VRAM and which templates are available (or what is missing). See [docs/IMAGE_PLAN.md](docs/IMAGE_PLAN.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). llama.cpp, ggml and stable-diffusion.cpp are fetched at build time under their own MIT licences; Gradle dependencies keep theirs (mostly Apache-2.0). Models are downloaded by the user and are covered by their own licences.
